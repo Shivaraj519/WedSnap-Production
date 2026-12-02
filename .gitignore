@@ -1,0 +1,80 @@
+# Secrets (never commit these)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Camera bridge local data
+camera_bridge/.env
+camera_bridge/.venv/
+camera_bridge/downloads/
+camera_bridge/queue/
+camera_bridge/logs/
+camera_bridge/state.json
+camera_bridge/*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+
+# Environment files across project
+backend/.env
+frontend/.env
+frontend/.env.local
+camera_bridge/.env
+
+# Camera bridge runtime files
+camera_bridge/.venv/
+camera_bridge/downloads/
+camera_bridge/queue/
+camera_bridge/logs/
+camera_bridge/state.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Backend local files
+backend/.env
+backend/.venv/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/.coverage
+
+# Frontend local files
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+frontend/node_modules/
+frontend/dist/
+
+# Camera bridge local files
+camera_bridge/.env
+camera_bridge/.venv/
+camera_bridge/downloads/
+camera_bridge/queue/
+camera_bridge/logs/
+camera_bridge/state.json
+camera_bridge/__pycache__/
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
