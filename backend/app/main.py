@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from app.services.storage import StorageError, get_bucket_info
 
 from app import __version__
 from app.api.routes import (
@@ -75,6 +76,28 @@ def create_app() -> FastAPI:
             return JSONResponse(
                 status_code=503,
                 content={"database": "unavailable"},
+            )
+
+
+        # TEMPORARY SUPABASE STORAGE DIAGNOSTIC
+    @app.get("/api/storage-health", include_in_schema=False)
+    def storage_health():
+        try:
+            get_bucket_info()
+            return {"storage": "connected", "bucket": "accessible"}
+
+        except StorageError:
+            logger.exception("Supabase Storage connectivity check failed")
+            return JSONResponse(
+                status_code=503,
+                content={"storage": "unavailable"},
+            )
+
+        except Exception:
+            logger.exception("Unexpected Supabase Storage error")
+            return JSONResponse(
+                status_code=503,
+                content={"storage": "unavailable"},
             )
 
     app.include_router(health.router, prefix="/api")
