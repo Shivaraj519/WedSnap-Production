@@ -3,6 +3,7 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from app import __version__
 from app.api.routes import (
@@ -18,6 +19,7 @@ from app.api.routes import (
 )
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.db.session import get_engine
 
 logger = logging.getLogger(__name__)
 
@@ -39,13 +41,41 @@ def create_app() -> FastAPI:
         allow_origins=settings.allowed_origins_list,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Device-Token", "X-Client-Job-Id"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Device-Token",
+            "X-Client-Job-Id",
+        ],
     )
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception):
-        logger.exception("Unhandled error on %s %s", request.method, request.url.path)
-        return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+        logger.exception(
+            "Unhandled error on %s %s",
+            request.method,
+            request.url.path,
+        )
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error"},
+        )
+
+    # TEMPORARY DATABASE CONNECTION DIAGNOSTIC
+    @app.get("/api/db-health", include_in_schema=False)
+    def database_health():
+        try:
+            with get_engine().connect() as connection:
+                connection.execute(text("SELECT 1"))
+
+            return {"database": "connected"}
+
+        except Exception:
+            logger.exception("Database connectivity check failed")
+            return JSONResponse(
+                status_code=503,
+                content={"database": "unavailable"},
+            )
 
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
@@ -56,6 +86,7 @@ def create_app() -> FastAPI:
     app.include_router(devices_api.router, prefix="/api")
     app.include_router(public.router, prefix="/api")
     app.include_router(realtime.router, prefix="/api")
+
     return app
 
 
