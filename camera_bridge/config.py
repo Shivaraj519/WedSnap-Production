@@ -11,7 +11,7 @@ load_dotenv(BASE_DIR / ".env")
 # WedSnap backend
 API_BASE_URL = os.getenv(
     "API_BASE_URL",
-    "http://127.0.0.1:8000"
+    "http://127.0.0.1:8000/api"
 ).rstrip("/")
 
 # Device authentication
@@ -31,6 +31,8 @@ LOGS_DIR = BASE_DIR / "logs"
 
 # Persistent state
 STATE_FILE = BASE_DIR / "state.json"
+DSLR_STATE_FILE = BASE_DIR / "dslr_state.json"
+DSLR_WATCH_FOLDER = Path(os.getenv("DSLR_WATCH_FOLDER", str(Path.home() / "Pictures" / "WedSnap-DSLR-Inbox"))).expanduser()
 
 # Monitoring intervals
 SCAN_INTERVAL = 5

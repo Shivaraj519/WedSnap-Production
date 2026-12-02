@@ -13,7 +13,8 @@ MAX_RETRY_SECONDS = 300
 
 class QueueManager:
 
-    def __init__(self):
+    def __init__(self, state_file=None):
+        self.state_file = state_file or STATE_FILE
         self.state = {
             "initialized": False,
             "known_files": [],
@@ -22,8 +23,8 @@ class QueueManager:
         self.load_state()
 
     def load_state(self):
-        if STATE_FILE.exists():
-            with open(STATE_FILE, "r", encoding="utf-8") as f:
+        if self.state_file.exists():
+            with open(self.state_file, "r", encoding="utf-8") as f:
                 self.state = json.load(f)
 
         # Backward compatibility with existing queue files.
@@ -38,12 +39,13 @@ class QueueManager:
             job.setdefault("local_path", None)
 
     def save_state(self):
-        temp = STATE_FILE.with_suffix(".tmp")
+        self.state_file.parent.mkdir(parents=True, exist_ok=True)
+        temp = self.state_file.with_suffix(".tmp")
 
         with open(temp, "w", encoding="utf-8") as f:
             json.dump(self.state, f, indent=4)
 
-        temp.replace(STATE_FILE)
+        temp.replace(self.state_file)
 
     def initialize_baseline(self, files):
         if self.state["initialized"]:
@@ -171,3 +173,16 @@ class QueueManager:
 
     def get_job(self, job_id):
         return self.state["jobs"].get(job_id)
+    def request_retry(self, client_job_ids):
+        """Re-queue jobs the admin explicitly asked this bridge to retry."""
+        changed = 0
+        for client_job_id in client_job_ids or []:
+            job = self.state["jobs"].get(str(client_job_id))
+            if job and job.get("status") in {"failed", "retry"}:
+                job["status"] = "pending"
+                job["next_retry_at"] = None
+                job["last_error"] = None
+                changed += 1
+        if changed:
+            self.save_state()
+        return changed
