@@ -99,7 +99,7 @@ export default function GalleryPage() {
 
   return (
     <div>
-      <GalleryHero wedding={wedding} />
+      <GalleryHero wedding={wedding} slug={slug} />
       <div ref={toolbarAnchor} />
       <GalleryToolbar names={names} total={total} connection={gallery.connection} />
 

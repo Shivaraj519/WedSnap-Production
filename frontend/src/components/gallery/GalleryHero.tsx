@@ -6,9 +6,14 @@ function namesOf(wedding: PublicWedding) {
   return { one: wedding.partner_one, two: wedding.partner_two };
 }
 
-export function GalleryHero({ wedding }: { wedding: PublicWedding }) {
+export function GalleryHero({ wedding, slug }: { wedding: PublicWedding; slug: string }) {
   const [coverFailed, setCoverFailed] = useState(false);
-  const hasCover = Boolean(wedding.cover_image_url) && !coverFailed;
+  // Keep this wedding's cover fixed and local; other weddings retain admin-managed covers.
+  const isFixedTestWeddingCover = slug === "test-wedding";
+  const coverImage = isFixedTestWeddingCover
+    ? "/images/vinutha-mayuresh-cover.webp"
+    : wedding.cover_image_url;
+  const hasCover = Boolean(coverImage) && (isFixedTestWeddingCover || !coverFailed);
   const { one, two } = namesOf(wedding);
   const date = formatWeddingDate(wedding.wedding_date);
   const titleIsNames = wedding.title.replace(/\s+/g, " ").trim().toLowerCase() === `${one} & ${two}`.toLowerCase();
@@ -18,10 +23,10 @@ export function GalleryHero({ wedding }: { wedding: PublicWedding }) {
       {hasCover && (
         <>
           <img
-            src={wedding.cover_image_url ?? undefined}
+            src={coverImage ?? undefined}
             alt=""
             onError={() => setCoverFailed(true)}
-            className="absolute inset-0 -z-20 h-full w-full object-cover"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[center_38%] sm:object-[center_40%]"
           />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/80 via-ink/30 to-ink/10" />
         </>
